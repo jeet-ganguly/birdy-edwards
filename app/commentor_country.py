@@ -137,7 +137,7 @@ def get_comment_language(con, commentor_id):
 
 #  QUICK SCRAPE — 3 sections, 2 profiles parallel using multiprocessing
 
-BATCH_SIZE = 1  # parallel browser sessions — safe on 8GB RAM
+BATCH_SIZE = 3  # parallel browser sessions — safe on 8GB RAM
 
 
 def _scrape_single_profile(args):

@@ -10,7 +10,7 @@ OLLAMA_MODEL   = ""          # It can be overwrite from web panel not need to ch
 
 DB_FILE        = "socmint.db"
 MANUAL_DB_FILE = "socmint_manual.db"
-BATCH_SIZE     = 2
+BATCH_SIZE     = 5
 DELAY          = 0.5            # ollama is local — no rate limit needed
 
 #  SCHEMA

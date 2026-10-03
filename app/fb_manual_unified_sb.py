@@ -1,5 +1,6 @@
 from seleniumbase import SB
 import pickle, time, os, subprocess, json
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 
 if os.name != 'nt':
     try:
@@ -13,7 +14,7 @@ if os.name != 'nt':
 COOKIE_FILE = "fb_cookies.pkl"
 OUTPUT_FILE = "fb_manual_scrape.json"
 MIN_URLS    = 1
-MAX_URLS    = 15
+MAX_URLS    = 10
 
 def login(sb):
     sb.open("https://www.facebook.com")
@@ -38,6 +39,17 @@ def detect_url_type(url):
         return 'post'
     return None
 
+
+def clean_permalink_url(url: str) -> str:
+    """Keep only story_fbid and id from permalink.php URLs."""
+    parsed = urlparse(url)
+    params = parse_qs(parsed.query, keep_blank_values=True)
+    KEEP = {'story_fbid', 'id'}
+    clean = {k: v for k, v in params.items() if k in KEEP}
+    return urlunparse((
+        parsed.scheme, parsed.netloc, parsed.path,
+        '', urlencode(clean, doseq=True), ''
+    ))
 
 def collect_urls_from_user(MAX_URLS=MAX_URLS):
     print("\n" + "═"*65)
@@ -946,7 +958,10 @@ def main(MAX_URLS=MAX_URLS, urls=None):
                 print(f"    Could not detect type for: {raw} — skipped")
                 continue
             if url_type in ('post', 'video') and '?' in raw:
-                raw = raw.split('?')[0]
+                if 'permalink.php' in raw:
+                    raw = clean_permalink_url(raw)   # keep story_fbid + id, strip __cft__
+                else:
+                    raw = raw.split('?')[0]          # original behaviour for /posts/ URLs
             url_items.append({'url': raw, 'type': url_type})
         print(f"   {len(url_items)} URL(s) loaded from web app")
     else:
